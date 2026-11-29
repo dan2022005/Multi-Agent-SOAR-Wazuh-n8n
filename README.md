@@ -8,7 +8,7 @@
 
 > **Đề tài:** Xây dựng tác tử AI phân loại dữ liệu, cảnh báo tự động và đưa ra phương án xử lý  
 > **Đơn vị:** Học viện Kỹ thuật Mật mã (KMA) – Hà Nội, 2026  
-> **Sinh viên thực hiện:** Bùi Minh Đức (`AT200412`)
+> **Sinh viên thực hiện:** Bùi Minh Đức
 > **Giảng viên hướng dẫn:** ThS. Nguyễn Đức Ngân
 
 ---
@@ -22,7 +22,6 @@
    - [3.2. Kịch bản 1: Tấn công Brute Force SSH xâm nhập thành công (Nhánh Critical)](#321-kịch-bản-1-tấn-công-brute-force-ssh-xâm-nhập-thành-công--luồng-ứng-cứu-khẩn-cấp-nhánh-critical)
    - [3.3. Kịch bản 2: Tấn công Brute Force SSH thất bại (Nhánh Warning)](#322-kịch-bản-2-tấn-công-brute-force-ssh-thất-bại--luồng-điều-tra-tiêu-chuẩn-nhánh-warning)
    - [3.4. Đánh giá hiệu quả & Định hướng phát triển](#33-đánh-giá-hiệu-quả--định-hướng-phát-triển)
-4. [Hướng dẫn chèn ảnh vào Repository GitHub](#4-hướng-dẫn-chèn-ảnh-vào-repository-github)
 
 ---
 
@@ -275,34 +274,6 @@ Kiểm tra lại trên máy chủ `server` bằng lệnh `sudo iptables -L -n -v
   - *Asset DB đang ở dạng tĩnh* → Kết nối trực tiếp Tool `Query_Asset_DB` với CMDB thực tế (NetBox, Snipe-IT) qua REST API.
 - **Định hướng phát triển:** Tích hợp hệ thống quản lý sự cố **DFIR-IRIS / TheHive**; bổ sung **Memory & RAG** (Vector DB) để tra cứu Playbook nội bộ; mở rộng giám sát sang Windows EDR (Sysmon, Active Directory).
 
----
-
-## 4. Hướng dẫn chèn ảnh vào Repository GitHub
-
-Để toàn bộ 18 hình ảnh trong file `README.md` này hiển thị tự động trên GitHub, bạn chỉ cần tạo một thư mục tên **`images/`** ở thư mục gốc của repository và lưu các ảnh xuất từ file Word theo đúng danh sách tên dưới đây:
-
-```text
-├── README.md
-└── images/
-    ├── hinh-2-1-n8n-multi-agent-workflow.png   # Hình 2.1: Sơ đồ phối hợp Agent trên n8n
-    ├── hinh-2-2-n8n-active-response.png        # Hình 2.2: Sơ đồ Active Response trên n8n
-    ├── hinh-3-1-mo-hinh-thuc-nghiem.png        # Hình 3.1: Mô hình thực nghiệm của hệ thống
-    ├── hinh-3-2-pass-txt-critical.png          # Hình 3.2: Tệp từ điển pass.txt (Critical)
-    ├── hinh-3-3-hydra-critical.png             # Hình 3.3: Chạy Hydra tìm ra mật khẩu
-    ├── hinh-3-4-wazuh-dashboard-critical.png   # Hình 3.4: Cảnh báo Wazuh (Critical - Rule 40112)
-    ├── hinh-3-5-ir-commander-critical.png      # Hình 3.5: JSON đầu ra IR Commander Critical
-    ├── hinh-3-6-telegram-critical.png          # Hình 3.6: Tin nhắn Telegram (Critical)
-    ├── hinh-3-7-active-response-critical.png   # Hình 3.7: Workflow Active Response (Critical)
-    ├── hinh-3-8-iptables-critical.png          # Hình 3.8: Kiểm tra iptables DROP (Critical)
-    ├── hinh-3-9-hydra-warning.png              # Hình 3.9: Chạy Hydra thất bại (Warning)
-    ├── hinh-3-10-wazuh-dashboard-warning.png   # Hình 3.10: Cảnh báo Wazuh (Warning - Rule 5763)
-    ├── hinh-3-11-agent1-classifier.png         # Hình 3.11: Kết quả Agent 1 (True Positive)
-    ├── hinh-3-12-agent2-l1-analyst.png         # Hình 3.12: Kết quả Agent 2 (L1 Analyst + Timeline)
-    ├── hinh-3-13-agent3-ir-commander.png       # Hình 3.13: Kết quả Agent 3 (CIA + NIST)
-    ├── hinh-3-14-telegram-warning.png          # Hình 3.14: Tin nhắn Telegram (Warning)
-    ├── hinh-3-15-active-response-warning.png   # Hình 3.15: Workflow Active Response (Warning)
-    └── hinh-3-16-iptables-warning.png          # Hình 3.16: Kiểm tra iptables DROP (Warning)
-```
 ---
 
 ## Tài liệu tham khảo
