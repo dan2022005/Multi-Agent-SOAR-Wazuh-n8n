@@ -76,7 +76,7 @@ Hệ thống được triển khai thành **2 Workflow độc lập** trên nề
 
 ### 2.2. Workflow 2: Phản ứng Tự động (`Active Response`) – Human-in-the-loop
 
-![Sơ đồ thiết kế quy trình Active Response trên nền tảng n8n](images/hinh-2-2-n8n-active-response.png)
+![Sơ đồ thiết kế quy trình Active Response trên nền tảng n8n](docs/images/hinh-2-2-n8n-active-response.png)
 *Sơ đồ thiết kế quy trình Active Response trên nền tảng n8n*
 
 Khi quản trị viên nhấn nút trên Telegram, Workflow thứ hai sẽ tiếp nhận và thực thi qua 4 Node:
@@ -93,7 +93,7 @@ Khi quản trị viên nhấn nút trên Telegram, Workflow thứ hai sẽ tiế
 
 Để kiểm chứng tính khả thi và hiệu năng thực tế của hệ thống tự động hóa phân loại, xử lý cảnh báo bằng đa tác tử AI (Multi-Agent System) trên nền tảng điều phối n8n, nhóm nghiên cứu đã tiến hành xây dựng môi trường Lab giả lập trên dải mạng **`192.168.126.0/24`**. Mô hình thực nghiệm mô phỏng đầy đủ các thành phần từ đối tượng tấn công, hệ thống giám sát tập trung đến luồng điều phối SOAR tự động.
 
-![Mô hình thực nghiệm của hệ thống](images/hinh-3-1-mo-hinh-thuc-nghiem.png)
+![Mô hình thực nghiệm của hệ thống](docs/images/hinh-3-1-mo-hinh-thuc-nghiem.png)
 *Mô hình thực nghiệm của hệ thống*
 
 Cấu hình chi tiết các thành phần trong môi trường thực nghiệm bao gồm:
@@ -116,7 +116,7 @@ Trong kịch bản đầu tiên, kẻ tấn công thực hiện dò mật khẩu
 
 Trên máy tấn công Kali Linux, kẻ tấn công sử dụng `nano` tạo tệp từ điển `pass.txt` bao gồm 16 mật khẩu phổ biến (trong đó có chứa mật khẩu đúng của máy chủ).
 
-![Tệp từ điển mật khẩu pass.txt chứa mật khẩu hợp lệ phục vụ kịch bản Critical](images/hinh-3-2-pass-txt-critical.png)
+![Tệp từ điển mật khẩu pass.txt chứa mật khẩu hợp lệ phục vụ kịch bản Critical](docs/images/hinh-3-2-pass-txt-critical.png)
 *Tệp từ điển mật khẩu `pass.txt` chứa mật khẩu hợp lệ phục vụ kịch bản Critical*
 
 Tiếp theo, kẻ tấn công khởi chạy công cụ Hydra tấn công vào dịch vụ SSH của máy chủ `192.168.126.130` nhắm vào tài khoản `server` với 4 luồng xử lý song song:
@@ -125,7 +125,7 @@ Tiếp theo, kẻ tấn công khởi chạy công cụ Hydra tấn công vào d�
 hydra -l server -P pass.txt ssh://192.168.126.130 -t 4 -V
 ```
 
-![Thực thi tấn công Brute Force bằng Hydra và tìm ra mật khẩu hợp lệ](images/hinh-3-3-hydra-critical.png)
+![Thực thi tấn công Brute Force bằng Hydra và tìm ra mật khẩu hợp lệ](docs/images/hinh-3-3-hydra-critical.png)
 *Thực thi tấn công Brute Force bằng Hydra và tìm ra mật khẩu hợp lệ*
 
 Quan sát kết quả trên Terminal, quá trình tấn công bắt đầu lúc `14:35:09` ngày `06/11/2026`. Sau các lần thử mật khẩu thất bại liên tiếp, đến nỗ lực thứ 11, Hydra đã dò tìm thành công mật khẩu hợp lệ của tài khoản `server` là `01022005` và hoàn tất lúc `14:35:20`.
@@ -134,7 +134,7 @@ Quan sát kết quả trên Terminal, quá trình tấn công bắt đầu lúc 
 
 Toàn bộ các lần thử mật khẩu sai và phiên đăng nhập thành công ngay sau đó được Wazuh Agent trên máy `server` thu thập từ `/var/log/auth.log` và đẩy về Wazuh Server phân tích.
 
-![Chuỗi cảnh báo xuất hiện trên giao diện Wazuh Dashboard ở kịch bản Critical](images/hinh-3-4-wazuh-dashboard-critical.png)
+![Chuỗi cảnh báo xuất hiện trên giao diện Wazuh Dashboard ở kịch bản Critical](docs/images/hinh-3-4-wazuh-dashboard-critical.png)
 *Chuỗi cảnh báo xuất hiện trên giao diện Wazuh Dashboard ở kịch bản Critical*
 
 Trên giao diện Threat Hunting của Wazuh:
@@ -145,7 +145,7 @@ Trên giao diện Threat Hunting của Wazuh:
 
 Cảnh báo Rule `40112` (Level 12) lập tức được đẩy qua Webhook sang n8n. Sau khi Node Code chuẩn hóa JSON, Node Switch nhận diện `level >= 12` nên bỏ qua nhánh Warning, định tuyến thẳng cảnh báo vào nhánh khẩn cấp cho **Agent 3 (`IR Commander Critical`)**.
 
-![Quá trình xử lý và kết quả đầu ra JSON của Agent IR Commander Critical trên n8n](images/hinh-3-5-ir-commander-critical.png)
+![Quá trình xử lý và kết quả đầu ra JSON của Agent IR Commander Critical trên n8n](docs/images/hinh-3-5-ir-commander-critical.png)
 *Quá trình xử lý và kết quả đầu ra JSON của Agent IR Commander Critical trên n8n*
 
 Tại đây, `IR Commander Critical` tự động gọi công cụ `Query_Asset_DB` để kiểm tra máy chủ `server` và trả về JSON chuẩn hóa:
@@ -158,14 +158,14 @@ Tại đây, `IR Commander Critical` tự động gọi công cụ `Query_Asset_
 
 Từ dữ liệu JSON của `IR Commander Critical`, n8n tự động định dạng bản tin **"🚨 BÁO ĐỘNG ĐỎ - HỆ THỐNG BỊ XÂM NHẬP"** và gửi về Telegram của quản trị viên lúc `2:35 PM` (`14:35`), chỉ vài giây sau khi sự cố xảy ra, đi kèm 2 nút bấm: **🟢 ĐỒNG Ý (APPROVE)** và **🔴 TỪ CHỐI (DENY)**.
 
-![Tin nhắn Báo động đỏ kèm nút bấm phê duyệt gửi về Telegram ở kịch bản Critical](images/hinh-3-6-telegram-critical.png)
+![Tin nhắn Báo động đỏ kèm nút bấm phê duyệt gửi về Telegram ở kịch bản Critical](docs/images/hinh-3-6-telegram-critical.png)
 *Tin nhắn Báo động đỏ kèm nút bấm phê duyệt gửi về Telegram ở kịch bản Critical*
 
 **Bước 5: Thực thi Active Response tự động trên Firewall**
 
 Khi quản trị viên nhấn nút **ĐỒNG Ý (APPROVE)** trên Telegram, tín hiệu callback lập tức kích hoạt luồng thực thi lệnh trên n8n (`Telegram Trigger` → `Code in JavaScript` → `If` → `Execute a command`) chạy thành công trong **`1.834s`**.
 
-![Luồng workflow tiếp nhận phê duyệt từ Telegram và thực thi lệnh chặn IP trên n8n](images/hinh-3-7-active-response-critical.png)
+![Luồng workflow tiếp nhận phê duyệt từ Telegram và thực thi lệnh chặn IP trên n8n](docs/images/hinh-3-7-active-response-critical.png)
 *Luồng workflow tiếp nhận phê duyệt từ Telegram và thực thi lệnh chặn IP trên n8n*
 
 Kiểm tra thực tế trên máy chủ `server` bằng câu lệnh:
@@ -174,7 +174,7 @@ Kiểm tra thực tế trên máy chủ `server` bằng câu lệnh:
 sudo iptables -L -n -v
 ```
 
-![Xác minh địa chỉ IP tấn công đã bị chặn trên firewall](images/hinh-3-8-iptables-critical.png)
+![Xác minh địa chỉ IP tấn công đã bị chặn trên firewall](docs/images/hinh-3-8-iptables-critical.png)
 *Xác minh địa chỉ IP tấn công đã bị chặn trên firewall*
 
 Tại `Chain INPUT` đã xuất hiện quy tắc `DROP` toàn bộ lưu lượng đến từ nguồn `192.168.126.128`, cắt đứt hoàn toàn kết nối của kẻ tấn công.
@@ -193,7 +193,7 @@ Trên máy Kali Linux, kẻ tấn công tiếp tục chạy lệnh Hydra nhắm 
 hydra -l server -P pass.txt ssh://192.168.126.130 -t 4 -V
 ```
 
-![Giả lập tấn công Brute Force SSH thất bại](images/hinh-3-9-hydra-warning.png)
+![Giả lập tấn công Brute Force SSH thất bại](docs/images/hinh-3-9-hydra-warning.png)
 *Giả lập tấn công Brute Force SSH thất bại*
 
 Quá trình tấn công diễn ra từ `14:48:44` đến `14:48:58` ngày `06/11/2026` với tổng cộng 15 lần thử mật khẩu. Kết quả trả về: `"1 of 1 target completed, 0 valid password found"`.
@@ -202,7 +202,7 @@ Quá trình tấn công diễn ra từ `14:48:44` đến `14:48:58` ngày `06/11
 
 Mặc dù kẻ tấn công không đăng nhập được vào hệ thống, hành vi thử sai mật khẩu liên tục với tần suất cao đã bị Wazuh phát hiện.
 
-![Các cảnh báo xác thực thất bại và Brute Force xuất hiện trên Wazuh Dashboard](images/hinh-3-10-wazuh-dashboard-warning.png)
+![Các cảnh báo xác thực thất bại và Brute Force xuất hiện trên Wazuh Dashboard](docs/images/hinh-3-10-wazuh-dashboard-warning.png)
 *Các cảnh báo xác thực thất bại và Brute Force xuất hiện trên Wazuh Dashboard*
 
 Trên giao diện Wazuh Dashboard, hệ thống ghi nhận hàng loạt cảnh báo `rule.id: 5760` (Level 5), `rule.id: 2502` (`"syslog: User missed the password more than one time"`, Level 10) và đặc biệt là cảnh báo **`rule.id: 5763`** (`"sshd: brute force trying to get access to the system. Authentication failed."`) ở mức **`rule.level: 10`** lúc `14:48:50.446`.
@@ -214,7 +214,7 @@ Khi cảnh báo Rule `5763` (`level: 10`) được đẩy sang n8n, Node Switch 
 - **Giai đoạn 1 – Lọc nhiễu tại Agent 1 (`AI Agent` - False Positive Classifier):**  
   Agent 1 (sử dụng `Claude 3 Haiku`) tiếp nhận bản ghi JSON của Rule `5763`. Dựa trên ngữ cảnh log (`Failed password for server from 192.168.126.128 port 56968 ssh2` kèm MITRE ID `T1110`), Agent 1 khẳng định `"status": "true_positive"` vì đây là hành vi dò mật khẩu thực sự vượt ngưỡng thất bại chứ không phải lỗi gõ nhầm đơn lẻ.
 
-![Quá trình xử lý và kết quả phân loại True Positive của Agent 1](images/hinh-3-11-agent1-classifier.png)
+![Quá trình xử lý và kết quả phân loại True Positive của Agent 1](docs/images/hinh-3-11-agent1-classifier.png)
 *Quá trình xử lý và kết quả phân loại True Positive của Agent 1*
 
 - **Giai đoạn 2 – Điều tra chuyên sâu và dựng Timeline tại Agent 2 (`L1 Analyst`):**  
@@ -222,7 +222,7 @@ Khi cảnh báo Rule `5763` (`level: 10`) được đẩy sang n8n, Node Switch 
   - **`Check_IP_Threat_Intel` (AbuseIPDB)**: Xác định `192.168.126.128` là Private IP (`abuseConfidenceScore=0`, `usageType='Reserved'`). AI suy luận sắc bén rằng rủi ro thực chất nằm ở việc **một máy trong mạng nội bộ đã bị chiếm quyền (compromised)** hoặc đang chạy công cụ pentest trái phép.
   - **`Query_Wazuh_History` (Wazuh Indexer)**: Truy vấn lịch sử log và dựng Timeline chi tiết: Trong vòng ~14 giây (`07:48:44` – `07:48:58 UTC`), ghi nhận tổng cộng **59 sự kiện** từ `192.168.126.128` trên **4 cổng nguồn song song** (`56952`, `56968`, `56972`, `56980`) — chỉ dấu đặc trưng của công cụ brute force đa luồng tự động (Hydra/Medusa). Không có log `Accepted password` hay `session opened` → kết luận tấn công chưa thành công và gán `"severity": "High"`.
 
-![Quá trình gọi công cụ làm giàu dữ liệu và dựng Timeline của Agent 2 (L1 Analyst)](images/hinh-3-12-agent2-l1-analyst.png)
+![Quá trình gọi công cụ làm giàu dữ liệu và dựng Timeline của Agent 2 (L1 Analyst)](docs/images/hinh-3-12-agent2-l1-analyst.png)
 *Quá trình gọi công cụ làm giàu dữ liệu và dựng Timeline của Agent 2 (L1 Analyst)*
 
 - **Giai đoạn 3 – Đánh giá tác động CIA và Lập kế hoạch ứng phó tại Agent 3 (`IR Commander`):**  
@@ -234,24 +234,24 @@ Khi cảnh báo Rule `5763` (`level: 10`) được đẩy sang n8n, Node Switch 
   - **Mức độ ưu tiên (`priority`)**: **`P1 - Khẩn cấp`** (mục tiêu là hạ tầng SIEM Tier 1 cốt lõi, tấn công từ nội bộ).
   - **Kế hoạch hành động**: Chi tiết các bước **Containment** (chặn IP qua `iptables`, cô lập VLAN, kích hoạt `fail2ban`), **Eradication** (forensics máy nguồn, đổi mật khẩu, chuyển sang SSH Key) và **Recovery** (giám sát 48-72h, triển khai MFA).
 
-![Kết quả đánh giá tác động CIA và lập kế hoạch ứng phó chuẩn NIST của Agent 3](images/hinh-3-13-agent3-ir-commander.png)
+![Kết quả đánh giá tác động CIA và lập kế hoạch ứng phó chuẩn NIST của Agent 3](docs/images/hinh-3-13-agent3-ir-commander.png)
 *Kết quả đánh giá tác động CIA và lập kế hoạch ứng phó chuẩn NIST của Agent 3*
 
 **Bước 4: Gửi báo cáo sự cố qua Telegram và thực thi chặn IP**
 
 Toàn bộ kết quả phân tích được n8n tổng hợp và gửi về Telegram dưới dạng bản tin **"🚨 BÁO ĐỘNG ĐỎ - SỰ CỐ AN NINH"** lúc `2:50 PM` (`14:50`) kèm nút xác nhận chặn IP.
 
-![Báo cáo phân tích chi tiết gửi về Telegram ở kịch bản Warning](images/hinh-3-14-telegram-warning.png)
+![Báo cáo phân tích chi tiết gửi về Telegram ở kịch bản Warning](docs/images/hinh-3-14-telegram-warning.png)
 *Báo cáo phân tích chi tiết gửi về Telegram ở kịch bản Warning*
 
 Khi quản trị viên nhấn nút **ĐỒNG Ý (APPROVE)**, luồng Active Response trên n8n lập tức chạy và hoàn tất thực thi lệnh chặn IP chỉ trong **`635ms`**.
 
-![Luồng thực thi lệnh chặn IP sau khi quản trị viên phê duyệt ở kịch bản Warning](images/hinh-3-15-active-response-warning.png)
+![Luồng thực thi lệnh chặn IP sau khi quản trị viên phê duyệt ở kịch bản Warning](docs/images/hinh-3-15-active-response-warning.png)
 *Luồng thực thi lệnh chặn IP sau khi quản trị viên phê duyệt ở kịch bản Warning*
 
 Kiểm tra lại trên máy chủ `server` bằng lệnh `sudo iptables -L -n -v`, địa chỉ IP `192.168.126.128` đã bị đưa vào danh sách `DROP` tại `Chain INPUT`, ngăn chặn triệt để các đợt rà quét tiếp theo.
 
-![Kết quả kiểm tra quy tắc DROP trên iptables sau khi phê duyệt ở kịch bản Warning](images/hinh-3-16-iptables-warning.png)
+![Kết quả kiểm tra quy tắc DROP trên iptables sau khi phê duyệt ở kịch bản Warning](docs/images/hinh-3-16-iptables-warning.png)
 *Kết quả kiểm tra quy tắc DROP trên iptables sau khi phê duyệt ở kịch bản Warning*
 
 ---
