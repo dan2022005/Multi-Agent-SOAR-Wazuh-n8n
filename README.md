@@ -47,7 +47,7 @@ Hệ thống được triển khai thành **2 Workflow độc lập** trên nề
 
 ### 2.1. Workflow 1: Điều phối Đa Tác Tử AI Phân tích Cảnh báo (`My workflow AI`)
 
-![Sơ đồ thiết kế quy trình phối hợp của Agent trên nền tảng n8n](images/hinh-2-1-n8n-multi-agent-workflow.png)
+![Sơ đồ thiết kế quy trình phối hợp của Agent trên nền tảng n8n](docs/images/hinh-2-1-n8n-multi-agent-workflow.png)
 *Sơ đồ thiết kế quy trình phối hợp của Agent trên nền tảng n8n*
 
 #### Chi tiết luồng xử lý và các Node trên n8n:
