@@ -1,58 +1,29 @@
-# Security Policy
+# Chính sách bảo mật
 
-## Scope and supported deployments
+## Phạm vi sử dụng
 
-Multi-Agent SOAR Wazuh n8n is an experimental project for authorized defensive
-security research and education. It integrates Wazuh alerts, n8n workflows,
-AI-assisted analysis, threat intelligence, Telegram approval, and SSH-based
-active response. It is intended for controlled lab environments and is not
-validated for production use. No formal security maintenance SLA is offered.
+Multi-Agent SOAR Wazuh n8n là dự án thực nghiệm phục vụ nghiên cứu và học tập về giám sát, phân tích cảnh báo và ứng phó sự cố an ninh mạng. Hệ thống được thiết kế cho môi trường lab có kiểm soát, chưa được kiểm chứng để triển khai trong môi trường production và không có cam kết thời hạn hỗ trợ bảo mật (SLA).
 
-## Reporting a vulnerability
+## Báo cáo lỗ hổng
 
-Please use the repository's **Security → Report a vulnerability** feature if
-private vulnerability reporting is enabled:
+Nếu phát hiện lỗ hổng, vui lòng báo cáo qua mục [Security](https://github.com/dan2022005/Multi-Agent-SOAR-Wazuh-n8n/security) của repository nếu tính năng báo cáo riêng tư được bật. Nếu không, hãy tạo Issue để đề nghị một kênh trao đổi riêng, không công khai chi tiết khai thác hoặc thông tin nhạy cảm.
 
-https://github.com/dan2022005/Multi-Agent-SOAR-Wazuh-n8n/security
+Nội dung báo cáo nên bao gồm workflow và phiên bản bị ảnh hưởng, mức độ tác động, các bước tái hiện trong môi trường được phép kiểm thử và đề xuất khắc phục. Cần ẩn thông tin xác thực, dữ liệu cá nhân và nhật ký nhạy cảm; dành thời gian hợp lý để xử lý trước khi công bố.
 
-If private reporting is unavailable, request a private reporting channel in a
-GitHub issue without including exploit details, credentials, or personal data.
+## Lưu ý khi triển khai
 
-Include the affected workflow and revision, impact, reproduction steps in an
-authorized lab, and suggested mitigation where possible. Redact secrets and
-sensitive logs. Please allow a reasonable opportunity to investigate before
-public disclosure.
+- Quản lý API key, Telegram Bot Token và thông tin xác thực SSH bằng Credentials của n8n; không đưa bí mật hoặc nhật ký nhạy cảm lên GitHub.
+- Thay thế địa chỉ IP và định danh mẫu, cấu hình lại Credentials sau khi import workflow. Chỉ kích hoạt workflow sau khi kiểm thử.
+- Xác thực Webhook, giới hạn truy cập mạng và xác minh chứng chỉ TLS khi kết nối Wazuh Indexer.
+- Coi cảnh báo, kết quả từ công cụ và đầu ra AI là dữ liệu chưa đáng tin cậy. Kiểm tra IP mục tiêu, đối chiếu bằng chứng sự cố và danh sách địa chỉ cần bảo vệ trước khi thực thi Active Response.
+- Yêu cầu người có thẩm quyền phê duyệt theo từng sự cố và hành động; giới hạn thời gian phê duyệt và ngăn thực thi lặp lại.
+- Áp dụng nguyên tắc đặc quyền tối thiểu cho SSH và sudo, lưu nhật ký xử lý và kiểm thử cơ chế hoàn tác.
+- Rà soát các thành phần bên thứ ba và dữ liệu gửi tới dịch vụ AI hoặc Threat Intelligence bên ngoài.
 
-## Secure deployment checklist
+## Hạn chế hiện tại
 
-- Store API keys, bot tokens, and SSH credentials in n8n's credential manager;
-  never commit them, raw alerts, or private workflow exports.
-- Replace example addresses and identifiers and reconnect credentials after
-  importing the public workflow templates. Keep workflows inactive until tested.
-- Authenticate Wazuh-to-n8n webhooks and restrict network access to the endpoints.
-- Validate TLS certificates for Wazuh Indexer connections.
-- Treat incoming alerts, tool results, and AI outputs as untrusted data.
-- Validate response targets against trusted incident evidence and protected
-  address lists. Never interpolate unvalidated input into privileged commands.
-- Require authorized human approval bound to an incident and a specific action;
-  prevent replay and enforce approval expiration.
-- Use least-privilege SSH accounts, narrowly scoped sudo permissions, and
-  verifiable, reversible response actions.
-- Maintain audit logs, test rollback, and review false positives and failures.
-- Review third-party dependencies and data-sharing implications before sending
-  security logs to external AI or threat intelligence services.
+Các workflow thực nghiệm vẫn cần hoàn thiện cơ chế xác thực Webhook, xác minh TLS, kiểm tra đầu vào Active Response và kiểm soát phê duyệt. Kết quả phân tích của AI có thể không chính xác, kể cả khi đúng cấu trúc JSON. Không kích hoạt phản hồi tự động có đặc quyền trong môi trường production khi chưa triển khai và kiểm thử đầy đủ các biện pháp bảo mật.
 
-## Known limitations
+## Sử dụng có trách nhiệm
 
-The current lab workflow exports require additional hardening, including
-webhook authentication, certificate verification, strict validation of
-active-response inputs, and incident-bound approval and replay protection.
-AI classifications can be inaccurate and structured output does not guarantee
-factual correctness. Do not enable privileged automated responses on production
-systems until these controls have been implemented and tested.
-
-## Responsible use
-
-Only deploy and test this project on systems you own or are explicitly
-authorized to administer. Third-party components retain their own licenses
-and security policies.
+Chỉ triển khai và kiểm thử trên hệ thống thuộc quyền sở hữu hoặc được cấp phép quản trị. Các thành phần bên thứ ba tuân theo giấy phép và chính sách bảo mật tương ứng.
