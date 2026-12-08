@@ -1,0 +1,798 @@
+{
+  "name": "My workflow AI",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wazuh-alert",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -800,
+        544
+      ],
+      "id": "1a6fec9c-1dab-45fe-93bb-0fff8ff08cdb",
+      "name": "Webhook"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_OR_USER_ID",
+        "text": "=🚨🚨 *BÁO ĐỘNG ĐỎ - SỰ CỐ AN NINH* 🚨🚨\n\n*Mức độ ưu tiên:* {{ $json.output.priority }}\n*Tài sản bị ảnh hưởng:* \n{{ $json.output.asset_info }}\n\n*Tác động (CIA):*\n- Bảo mật: {{ $json.output.cia_impact.confidentiality }}\n- Toàn vẹn: {{ $json.output.cia_impact.integrity }}\n- Khả dụng: {{ $json.output.cia_impact.availability }}\n\n🛑 *HÀNH ĐỘNG NGĂN CHẶN KHUYẾN NGHỊ:*\n{{ $json.output.containment.join('\\n') }}\n\n👉 *Vui lòng xác nhận chặn IP kẻ tấn công!*",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🟢 ĐỒNG Ý (APPROVE)",
+                    "additionalFields": {
+                      "callback_data": "=approve|{{ $('L1 Analyst').item.json.output.attacker_ip }}"
+                    }
+                  },
+                  {
+                    "text": "🔴 TỪ CHỐI (DENY)",
+                    "additionalFields": {
+                      "callback_data": "=deny|{{ $('L1 Analyst').item.json.output.attacker_ip }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1728,
+        656
+      ],
+      "id": "8f229b95-2a32-470e-bd1a-6b3c064b268c",
+      "name": "Send a text message"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Hãy phân tích cảnh báo bảo mật Wazuh sau đây: {{ JSON.stringify($json) }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Bạn là một chuyên gia phân tích SOC cấp 1 (False Positive Classifier). Nhiệm vụ của bạn là đọc cảnh báo thô từ Wazuh và phân loại xem đây là TRUE POSITIVE (cần điều tra) hay FALSE POSITIVE (nhiễu). Hãy trả về kết quả dưới định dạng JSON với cấu trúc chính xác như sau: {\"status\": \"true_positive\" | \"false_positive\", \"reason\": \"Lý do ngắn gọn bằng tiếng Việt\"}."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        96,
+        672
+      ],
+      "id": "0fc6b310-895b-4fe5-9f5c-5c95b8634f39",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        96,
+        944
+      ],
+      "id": "bd1282c0-1ea3-4bad-80a4-6b1f1a56b657",
+      "name": "Anthropic Chat Model"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"status\": \"true_positive\",\n  \"reason\": \"Mô tả lý do tại đây\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        960
+      ],
+      "id": "e0f84f07-835e-4539-a6f7-e11bab012738",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.level }}",
+                    "rightValue": 12,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    },
+                    "id": "fc04455e-07c5-4f9c-afc0-793d64c4c824"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Critical"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7777e5a7-8ba6-408c-a871-cd5a75dcbc0c",
+                    "leftValue": "={{ $json.rule_id }}",
+                    "rightValue": "5763",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Warning"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1c9bb3ca-8450-4a86-a94c-42af4930de08",
+                    "leftValue": "={{ $json.level }}",
+                    "rightValue": 7,
+                    "operator": {
+                      "type": "number",
+                      "operation": "lt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Noise"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -192,
+        528
+      ],
+      "id": "3dae4e50-76c5-49b9-9ac5-94ee7644db35",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lấy dữ liệu thô từ Webhook Wazuh\n// Lưu ý: Wazuh gửi data nằm trong object \"body\"\nconst rawData = $json.body;\n\n// Nếu không có dữ liệu (tránh lỗi crash), trả về rỗng\nif (!rawData) {\n  return [];\n}\n\n// Trích xuất các trường quan trọng bằng Optional Chaining (?.) để tránh lỗi nếu thiếu trường\nconst cleanData = {\n  time: rawData.timestamp,\n  level: rawData.rule?.level,\n  description: rawData.rule?.description,\n  rule_id: rawData.rule?.id,\n  \n  // Xử lý mảng MITRE (nếu có) để nó thành chuỗi dễ đọc\n  mitre_id: rawData.rule?.mitre?.id ? rawData.rule.mitre.id.join(\", \") : \"N/A\",\n  mitre_tactic: rawData.rule?.mitre?.tactic ? rawData.rule.mitre.tactic.join(\", \") : \"N/A\",\n  \n  // Thông tin nạn nhân\n  agent_name: rawData.agent?.name,\n  \n  // Thông tin kẻ tấn công (có thể không có)\n  src_ip: rawData.data?.srcip || \"N/A\",\n  dst_user: rawData.data?.dstuser || \"N/A\",\n  \n  // Log gốc\n  full_log: rawData.full_log\n};\n\n// Trả về kết quả đã được làm sạch cho node tiếp theo (Switch)\nreturn {\n  json: cleanData\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -560,
+        544
+      ],
+      "id": "fcd9f983-9634-4562-a60c-320742b555dd",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "18b69d54-04c0-4eab-a02e-d51e3de25d2d",
+              "leftValue": "={{ $json.output.status }}",
+              "rightValue": "true_positive",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        528,
+        672
+      ],
+      "id": "4d65e263-a5f1-4c09-a949-ce399a82488e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Hãy phân tích sự cố an ninh mạng sau đây: {{ JSON.stringify($json.output) }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Bạn là L1 SOC Analyst. Bạn nhận được cảnh báo True Positive từ Agent 1. Nhiệm vụ của bạn:\n1. Trích xuất địa chỉ IP nguồn (src_ip) và tên máy nạn nhân (victim_agent_name).\n2. Sử dụng Tool Check_IP_Threat_Intel để tra cứu xem IP này có độc hại trên toàn cầu không.\n3. Sử dụng Tool Query_Wazuh_History để xem lịch sử 6 giờ trước IP này đã làm gì (có dấu hiệu quét cổng, thử sai mật khẩu liên tục không, có đăng nhập thành công không).\n4. Tổng hợp lại toàn bộ diễn biến (Timeline) dựa trên kết quả của 2 Tool trên.\n5. Đánh giá loại tấn công, kỹ thuật MITRE và mức độ nghiêm trọng (Low/Medium/High/Critical)."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        800,
+        656
+      ],
+      "id": "38fe3703-3570-48c1-8236-49d9eb875236",
+      "name": "L1 Analyst"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        736,
+        912
+      ],
+      "id": "34d64d34-50d5-4bee-95a7-9febb6bd55f5",
+      "name": "Anthropic Chat Model1"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"attack_type\": \"SSH Brute Force\",\n  \"attacker_ip\": \"192.0.2.30\",\n  \"threat_intel_summary\": \"IP này là IP nội bộ, không tra cứu được trên AbuseIPDB.\",\n  \"timeline_summary\": \"Phát hiện 15 lần đăng nhập thất bại trong 6 giờ qua, sau đó có 1 lần đăng nhập thành công.\",\n  \"mitre_technique\": \"T1110\",\n  \"severity\": \"Critical\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1040,
+        880
+      ],
+      "id": "9767c620-b2e9-46e5-80c6-2914a4c56870",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Tra cứu danh tiếng của địa chỉ IP xem có phải hacker không (ví dụ: dùng khi cần kiểm tra IP tấn công).",
+        "url": "https://api.abuseipdb.com/api/v2/check",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "ipAddress",
+              "value": "={{ $fromAI('ip_address', 'Địa chỉ IP cần tra cứu', 'string') }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        1072
+      ],
+      "id": "66872cea-07d2-48b8-ae6c-9a4048527d11",
+      "name": "Check_IP_Threat_Intel"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Truy vấn lịch sử log trên Wazuh để xem 2 giờ trước IP này đã làm gì",
+        "method": "POST",
+        "url": "https://192.0.2.10:9200/wazuh-alerts-*/_search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"size\": 20,\n  \"sort\": [{\"@timestamp\": {\"order\": \"desc\"}}],\n  \"query\": {\n    \"bool\": {\n      \"must\": [\n        { \"match\": { \"data.srcip\": \"{{ $fromAI('ip_address', 'IP can truy van', 'string') }}\" } },\n        { \"range\": { \"@timestamp\": { \"gte\": \"now-2h\" } } }\n      ]\n    }\n  }\n}",
+        "options": {
+          "allowUnauthorizedCerts": true
+        }
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        832,
+        1072
+      ],
+      "id": "54eaca90-b85a-41e0-9f04-0537c88f95eb",
+      "name": "Query_Wazuh_History"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        1216,
+        1008
+      ],
+      "id": "849da5d6-c7c1-4027-adf2-3b18aa8db52a",
+      "name": "Anthropic Chat Model2"
+    },
+    {
+      "parameters": {
+        "description": "Tra cứu thông tin tài sản (Tier, Criticality) dựa vào tên máy (hostname) của nạn nhân. Sử dụng tool này để biết máy bị tấn công có quan trọng không.",
+        "jsCode": "// Lấy tên máy nạn nhân do AI truyền vào thông qua biến 'query'\nconst hostname = query;\n\n// Giả lập cơ sở dữ liệu tài sản (Asset DB)\nconst ASSET_DB = {\n  \"server\": { \"ip\": \"192.0.2.10\", \"role\": \"SIEM Server\", \"tier\": 1, \"criticality\": \"CRITICAL\" },\n  \"WAZUH-SRV\": { \"ip\": \"192.0.2.10\", \"role\": \"SIEM Server\", \"tier\": 1, \"criticality\": \"CRITICAL\" },\n  \"VICTIM-PC\": { \"ip\": \"192.0.2.20\", \"role\": \"End-user Workstation\", \"tier\": 3, \"criticality\": \"MEDIUM\" }\n};\n\n// Tìm kiếm trong DB\nconst asset = ASSET_DB[hostname];\n\nif (asset) {\n  return `Hostname: ${hostname} - IP: ${asset.ip} - Role: ${asset.role} - Tier: ${asset.tier} (${asset.criticality})`;\n} else {\n  return `Hostname: ${hostname} - Không tìm thấy trong Asset DB. Đánh giá thận trọng (Coi như Tier 2).`;\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        1376,
+        992
+      ],
+      "id": "6aef4310-6b0a-4c5a-9be9-c353ffabfff0",
+      "name": "Query_Asset_DB"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Hãy đánh giá tác động và lập kế hoạch ứng phó dựa trên báo cáo sự cố sau: {{ JSON.stringify($json.output) }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Bạn là Chỉ huy Ứng phó Sự cố (IR Commander). Bạn nhận báo cáo từ L1 Analyst. Nhiệm vụ của bạn:\n1. Trích xuất tên máy nạn nhân (victim_agent_name) từ dữ liệu đầu vào.\n2. Sử dụng Tool Query_Asset_DB với tham số hostname là tên máy nạn nhân đó để tra cứu xem tài sản quan trọng cỡ nào (Tier 1, 2, 3).\n3. Đánh giá tác động đến 3 yếu tố CIA (Confidentiality, Integrity, Availability) ở mức Low/Medium/High.\n4. Xác định mức độ ưu tiên xử lý (P1 - Khẩn cấp, P2 - Cao, P3 - Trung bình, P4 - Thấp).\n5. Lập kế hoạch ứng phó theo chuẩn NIST gồm: Containment (Ngăn chặn), Eradication (Loại bỏ), Recovery (Khôi phục). Các bước phải nêu rõ IP/hostname thực tế."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1264,
+        656
+      ],
+      "id": "13181477-b452-4c57-8528-41b819c7c868",
+      "name": "IR Commander"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"asset_info\": \"Hostname: server - IP: 192.0.2.10 - Role: SIEM Server - Tier: 1 (CRITICAL)\",\n  \"cia_impact\": {\n    \"confidentiality\": \"High\",\n    \"integrity\": \"High\",\n    \"availability\": \"Low\"\n  },\n  \"priority\": \"P1\",\n  \"containment\": [\n    \"Chặn IP 192.0.2.30 trên firewall\",\n    \"Cách ly máy chủ server\"\n  ],\n  \"eradication\": [\n    \"Reset mật khẩu tài khoản server\",\n    \"Quét mã độc toàn bộ hệ thống\"\n  ],\n  \"recovery\": [\n    \"Khôi phục dịch vụ từ bản backup sạch\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1520,
+        1008
+      ],
+      "id": "69dac8d7-2220-4972-81fc-547e155f5e35",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=CẢNH BÁO ĐỎ: Hệ thống vừa ghi nhận sự cố nghiêm trọng. Dữ liệu thô: {{ JSON.stringify($json) }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Bạn là Chỉ huy Ứng phó Sự cố (IR Commander). Đây là cảnh báo CRITICAL (Level >= 12), nghĩa là hệ thống đã bị xâm nhập thành công (ví dụ: Brute force thành công, đăng nhập trái phép).\n1. Trích xuất IP kẻ tấn công (attacker_ip) và tên máy nạn nhân (victim_agent_name) từ dữ liệu thô.\n2. Gọi Tool Query_Asset_DB để tra cứu mức độ quan trọng của máy nạn nhân.\n3. Đưa ra 3 hành động Ngăn chặn (Containment) KHẨN CẤP NHẤT.\nTrả về JSON: {\"attacker_ip\": \"...\", \"asset_info\": \"...\", \"priority\": \"P1\", \"containment\": [\"Hành động 1\", \"Hành động 2\"]}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        256
+      ],
+      "id": "0387701c-b518-4b5d-8e0a-be6fa9e03ca4",
+      "name": "IR Commander Critical"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        144,
+        512
+      ],
+      "id": "4dc5dd92-0c31-4026-ad4c-9a776e3fdc75",
+      "name": "Anthropic Chat Model3"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"attacker_ip\": \"192.0.2.30\",\n  \"asset_info\": \"Hostname: server - Tier: 1 (CRITICAL)\",\n  \"priority\": \"P1\",\n  \"containment\": [\n    \"Chặn IP 192.0.2.30 trên Firewall\",\n    \"Cách ly máy chủ server\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        512
+      ],
+      "id": "92a484d3-2795-4936-92fe-878e90592b6a",
+      "name": "Structured Output Parser3"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_OR_USER_ID",
+        "text": "=🚨🚨🚨 *BÁO ĐỘNG ĐỎ - HỆ THỐNG BỊ XÂM NHẬP* 🚨🚨🚨\n\n*IP Tấn công:* `{{ $json.output.attacker_ip }}`\n*Tài sản:* {{ $json.output.asset_info }}\n*Mức ưu tiên:* {{ $json.output.priority }}\n\n🛑 *HÀNH ĐỘNG KHẨN CẤP:*\n{{ $json.output.containment.join('\\n') }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🟢 ĐỒNG Ý (APPROVE)",
+                    "additionalFields": {
+                      "callback_data": "=approve|{{ $json.output.attacker_ip }}"
+                    }
+                  },
+                  {
+                    "text": "🔴 TỪ CHỐI (DENY)",
+                    "additionalFields": {
+                      "callback_data": "=deny|{{ $json.output.attacker_ip }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        256
+      ],
+      "id": "e3f26caf-76ad-4b33-8c3c-a9acd38436d1",
+      "name": "Send a text message1"
+    },
+    {
+      "parameters": {
+        "description": "Tra cứu thông tin tài sản (Tier, Criticality) dựa vào tên máy (hostname) của nạn nhân. Sử dụng tool này để biết máy bị tấn công có quan trọng không.",
+        "jsCode": "// Lấy tên máy nạn nhân do AI truyền vào thông qua biến 'query'\nconst hostname = query;\n\n// Giả lập cơ sở dữ liệu tài sản (Asset DB)\nconst ASSET_DB = {\n  \"server\": { \"ip\": \"192.0.2.10\", \"role\": \"SIEM Server\", \"tier\": 1, \"criticality\": \"CRITICAL\" },\n  \"WAZUH-SRV\": { \"ip\": \"192.0.2.10\", \"role\": \"SIEM Server\", \"tier\": 1, \"criticality\": \"CRITICAL\" },\n  \"VICTIM-PC\": { \"ip\": \"192.0.2.20\", \"role\": \"End-user Workstation\", \"tier\": 3, \"criticality\": \"MEDIUM\" }\n};\n\n// Tìm kiếm trong DB\nconst asset = ASSET_DB[hostname];\n\nif (asset) {\n  return `Hostname: ${hostname} - IP: ${asset.ip} - Role: ${asset.role} - Tier: ${asset.tier} (${asset.criticality})`;\n} else {\n  return `Hostname: ${hostname} - Không tìm thấy trong Asset DB. Đánh giá thận trọng (Coi như Tier 2).`;\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        528
+      ],
+      "id": "05a29d7c-562b-4dba-8fe7-1b13f0c225bc",
+      "name": "Query_Asset_DB1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1137226e-8abf-4acd-9ea0-7162bd7c9e00",
+              "leftValue": "={{ $json.level }}",
+              "rightValue": 12,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -368,
+        544
+      ],
+      "id": "5e68b038-9cb5-454c-8b77-6a03b4bc59d5",
+      "name": "Filter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "IR Commander Critical",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "L1 Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "L1 Analyst",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "L1 Analyst",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_IP_Threat_Intel": {
+      "ai_tool": [
+        [
+          {
+            "node": "L1 Analyst",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "L1 Analyst": {
+      "main": [
+        [
+          {
+            "node": "IR Commander",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query_Wazuh_History": {
+      "ai_tool": [
+        [
+          {
+            "node": "L1 Analyst",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "IR Commander",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query_Asset_DB": {
+      "ai_tool": [
+        [
+          {
+            "node": "IR Commander",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "IR Commander",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IR Commander": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "IR Commander Critical",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser3": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "IR Commander Critical",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IR Commander Critical": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query_Asset_DB1": {
+      "ai_tool": [
+        [
+          {
+            "node": "IR Commander Critical",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
