@@ -1,0 +1,42 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+credentials*.json
+*.key
+*.pem
+*.p12
+*.pfx
+*.kdbx
+
+# n8n local state and private exports
+.n8n/
+n8n_data/
+database.sqlite*
+workflows/private/
+workflows/*.local.json
+
+# Sensitive security data
+*.log
+logs/
+raw-alerts/
+private-data/
+asset-db.local.json
+*.pcap
+*.pcapng
+
+# Dependencies and caches
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
